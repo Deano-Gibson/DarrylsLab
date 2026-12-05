@@ -63,7 +63,7 @@ export function validateEnquiry(input) {
       'Please confirm that your information is accurate and your booking is subject to the terms and conditions.',
     );
   data.confirmation = true;
-  data.termsVersion = 'enquiry-2026-09-28-v2';
+  data.termsVersion = 'coaching-2026-12-03';
   data.consentVersion = 'intake-v3';
   data.email = data.email.toLowerCase();
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(data.email) || /[\r\n]/.test(data.name + data.phone))

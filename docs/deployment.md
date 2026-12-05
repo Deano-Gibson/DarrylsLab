@@ -18,8 +18,10 @@ The ignored local `.env` is now in `KEY=value` form. Do not commit it. Add the s
 
 ## Launch checks
 
-The in-person catalogue is now £45 for one session, Starter £150 for four,
-Transformation £250 for eight, and Complete Transformation £450 for sixteen.
+The displayed in-person catalogue is £30 for one session, Starter £110 for four,
+Transformation £210 for eight, Complete £290 for twelve, and the monthly offer at £229.
+The first training session is free and lasts 45 minutes.
+Server-side legacy payment fulfillment amounts are unchanged.
 Package prices are informational; no purchase buttons or credit requirements are shown.
 Run `npm run db:setup` before deploying the booking change. It removes the credit
 requirement and records whether an older booking spent a credit, so conflict
@@ -52,3 +54,39 @@ The site does not yet have an owner admin interface, self-service cancellations/
 ## Local development
 
 Use `npm ci`, then `vercel dev` for the account and `/api/*` routes. `npm run dev` serves Vite pages but not the API. The `.env` connection string is not a browser value. Keep credentials out of `VITE_` variables except the public Neon Auth URL.
+
+## Website and PDF release — December 2026
+
+This release needs no database migration or new environment variables. Do not run
+initial setup or republish slots for this content/email change. Confirm the intended
+Vercel project, production Gmail configuration, and existing enquiry storage first.
+`vercel.json` includes `server/documents/*.pdf` in the enquiry function; verify both
+PDFs are present in the built function before promotion. Run `npm test` (including
+MIME attachment and legacy outbox checks), `npm run build`, and formatting checks.
+Stage and inspect the deployment before promotion. Verify receipt of both PDFs in
+a controlled enquiry confirmation; do not drain or resend historical outbox rows.
+
+## Pricing handoff — 6 December 2026
+
+- Current state: the previous update was already live in production deployment
+  `dpl_Hbc8tJ3XeswHCcnpHV8P1dSaeWu4`, despite its source changes being uncommitted.
+  Public pages and deployed email source confirm the About page/photos, November
+  prices/terms, and both November PDF attachments promised in the 1 December email.
+  This release updates prices and new enquiry attachments to Darryl's original
+  3 December price list. The public in-person page shows all offers before the
+  enquiry form. Local tests (29), production build, whole-repository formatting,
+  transactional database checks and desktop/mobile browser review passed.
+  Temporary scripts are excluded from formatting, as they are from deployment.
+  December production deployment and fresh inbox receipt remain release checks.
+- Last decision: the December PDF is the standard. The first training session is
+  free and lasts 45 minutes. The 12-session package costs £290; the monthly offer
+  costs £229 and includes the five benefits listed in the PDF. November queued
+  confirmations retain the original November documents.
+- Next action: the user authorised committing and pushing the earlier website
+  work together with the December pricing update on 6 December. Follow the release
+  checks above. Confirm the 12-session
+  validity and monthly conditions directly with Darryl before selling those offers.
+- How to verify: run `npm test`, `npm run build`, and `npm run format:check`;
+  review `/in-person.html`, `/account.html`, and `/terms.html` on desktop and
+  mobile. Confirm a new enquiry records `coaching-2026-12-03` and receives the
+  December price list plus November terms, without retrying historical messages.

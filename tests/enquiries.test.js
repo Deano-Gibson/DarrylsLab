@@ -61,6 +61,6 @@ test('intake choices and required phone and confirmation are validated server-si
   assert.throws(() => validateEnquiry({ ...data, experience: 'invented' }));
   const result = validateEnquiry({ ...data, availability: undefined, referral: 'Google' });
   assert.equal(result.referral, 'Google');
-  assert.equal(result.termsVersion, 'enquiry-2026-09-28-v2');
+  assert.equal(result.termsVersion, 'coaching-2026-12-03');
   assert.equal(result.consentVersion, 'intake-v3');
 });

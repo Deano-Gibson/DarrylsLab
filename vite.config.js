@@ -5,6 +5,7 @@ export default defineConfig({
     rollupOptions: {
       input: [
         'index.html',
+        'about.html',
         'in-person.html',
         'terms.html',
         'account.html',

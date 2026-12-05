@@ -1,6 +1,7 @@
 import pg from 'pg';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { enquiryMessages } from '../server/services/enquiry-mail.js';
 process.loadEnvFile('.env');
 const client = new pg.Client({
   connectionString: process.env.DATABASE_URL,
@@ -9,10 +10,11 @@ const client = new pg.Client({
 try {
   await client.connect();
   await client.query('begin');
+  await client.query("set local statement_timeout = '10s'");
   const data = {
     name: 'Database verification',
     email: `${randomUUID()}@example.invalid`,
-    phone: '',
+    phone: '00000000000',
     goals: 'Verification only',
     availability: 'Monday',
     message: '',
@@ -21,8 +23,8 @@ try {
     screening: 'No',
     referral: 'Google',
     confirmation: true,
-    termsVersion: 'enquiry-2026-09-28',
-    consentVersion: 'intake-v2',
+    termsVersion: 'coaching-2026-12-03',
+    consentVersion: 'intake-v3',
   };
   const id = randomUUID();
   const submit = (request, fingerprint = 'same') =>
@@ -31,12 +33,23 @@ try {
       fingerprint,
       JSON.stringify(data),
       'test-' + id,
-      JSON.stringify({ coach: {}, customer: {} }),
+      JSON.stringify(enquiryMessages(data, 'coach@example.invalid')),
     ]);
   const first = await submit(id);
-  const stored = (await client.query('select intake,consent_version from public.coaching_enquiries where id=$1',[first.rows[0].id])).rows[0];
-  assert.deepEqual(stored.intake, { mainGoal:data.mainGoal,experience:data.experience,screening:data.screening,referral:data.referral,confirmation:true,termsVersion:data.termsVersion });
-  assert.equal(stored.consent_version,'intake-v2');
+  const stored = (
+    await client.query('select intake,consent_version from public.coaching_enquiries where id=$1', [
+      first.rows[0].id,
+    ])
+  ).rows[0];
+  assert.deepEqual(stored.intake, {
+    mainGoal: data.mainGoal,
+    experience: data.experience,
+    screening: data.screening,
+    referral: data.referral,
+    confirmation: true,
+    termsVersion: data.termsVersion,
+  });
+  assert.equal(stored.consent_version, 'intake-v3');
   assert.equal((await submit(id)).rows[0].id, first.rows[0].id);
   assert.equal(
     (
@@ -47,6 +60,16 @@ try {
     ).rows[0].count,
     2,
   );
+  const messages = (
+    await client.query('select kind,payload from public.enquiry_emails where enquiry_id=$1', [
+      first.rows[0].id,
+    ])
+  ).rows;
+  assert.equal(
+    messages.find((row) => row.kind === 'customer').payload.documentSet,
+    'coaching-2026-12-03',
+  );
+  assert.equal(messages.find((row) => row.kind === 'coach').payload.documentSet, undefined);
   await client.query('savepoint conflict');
   await assert.rejects(submit(id, 'different'), /REQUEST_CONFLICT/);
   await client.query('rollback to savepoint conflict');

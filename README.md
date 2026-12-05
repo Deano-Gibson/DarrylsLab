@@ -1,6 +1,6 @@
 # DL Coaching
 
-A Vite multi-page site for DL Coaching. The public pages are `index.html`, `account.html`, `online.html`, and `connect-calendar.html`; Vercel functions under `api/` handle accounts, Google Calendar availability, and booking. **Online payments are paused:** signed-in customers book without buying or spending credits and arrange payment directly with Darryl. Checkout is disabled; the signed Stripe webhook remains available for any legacy payments. Complete the configuration and checks in [the deployment runbook](docs/deployment.md) before launch.
+A Vite multi-page site for DL Coaching. The public pages are `index.html`, `about.html`, `in-person.html`, `terms.html`, `account.html`, `online.html`, and `connect-calendar.html`; Vercel functions under `api/` handle accounts, Google Calendar availability, and booking. **Online payments are paused:** signed-in customers book without buying or spending credits and arrange payment directly with Darryl. Checkout is disabled; the signed Stripe webhook remains available for any legacy payments. Complete the configuration and checks in [the deployment runbook](docs/deployment.md) before launch.
 
 ## Project layout
 
@@ -17,9 +17,45 @@ docs/                 Architecture and deployment guidance
 archive/prototypes/   Preserved, non-deployed browser-only demos
 ```
 
-The four HTML files remain at the root because Vite uses them as explicit page entrypoints. The archived booking, dashboard, and original online-intake prototypes are not included in the production build. The public `online.html` now explains the service without pretending to submit a lead.
+The HTML files remain at the root because Vite uses them as explicit page entrypoints. The archived booking, dashboard, and original online-intake prototypes are not included in the production build. The public `online.html` now explains the service without pretending to submit a lead.
 
 ## Local checks
+
+### Website and enquiry updates
+
+`about.html` uses Darryl's supplied biography and optimised photos. Navigation links
+to the new page; the existing homepage `#about` section and all earlier page URLs
+remain available. The new page is included in the Vite build and sitemap.
+
+Displayed in-person prices now match the supplied price list: £30 for one session,
+£110 for four, £210 for eight, £290 for twelve, and the monthly offer at £229.
+The monthly offer includes two in-person PT sessions a week, a custom workout plan,
+a nutrition plan, weekly check-ins and full-time support.
+Payment is still arranged directly with Darryl. Server-side payment amounts and
+legacy Stripe fulfillment are unchanged; checkout remains disabled. Do not change
+legacy fulfillment amounts to match these display prices when enabling future offers.
+
+This phase requires no database migrations, service credentials, or hosting changes.
+`npm run dev` previews the website; it does not serve the Vercel API routes. Use it
+to review `/about.html`, `/#about`, navigation, and the package information on
+`/account.html`. Live sign-in, enquiry delivery, and booking need their existing
+services and are outside the local visual check.
+
+The training terms retain Darryl's 27 November conditions, including
+package expiry and the 24-hour cancellation policy. The free offer starts with a
+free 45-minute first training session, as specified in the 3 December price list. Existing
+agreements are not changed retrospectively.
+
+New enquiry confirmations attach the original 3 December price list and 27 November terms from `server/documents/`.
+The website and confirmation explain that the new price list replaces older prices
+and the introductory offer. Darryl must confirm validity for the new 12-session
+package and conditions for the monthly offer before purchase.
+Their version is stored in the existing outbox payload; legacy queued emails retain
+their original content. No schema migration is required. Vercel explicitly bundles
+the PDFs with `api/enquiries.js`. No PDFs or credentials are exposed by Vite.
+Deployment and actual inbox receipt must be checked separately from local tests.
+
+### Commands
 
 ```sh
 npm ci

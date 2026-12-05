@@ -1,5 +1,33 @@
 import nodemailer from 'nodemailer';
+import { readFile } from 'node:fs/promises';
 import { db } from '../platform.js';
+
+const documentSet = 'coaching-2026-12-03';
+
+export async function enquiryAttachments(version) {
+  if (version === undefined) return [];
+  const priceLists = {
+    'coaching-2026-11-27': 'dl-coaching-price-list-2026-11-27.pdf',
+    'coaching-2026-12-03': 'dl-coaching-price-list-2026-12-03.pdf',
+  };
+  if (!Object.hasOwn(priceLists, version)) throw new Error('Unknown coaching documents');
+  return Promise.all(
+    [
+      [
+        'DL-Coaching-Price-List.pdf',
+        new URL(`../documents/${priceLists[version]}`, import.meta.url),
+      ],
+      [
+        'DL-Coaching-Terms-and-Conditions.pdf',
+        new URL('../documents/dl-coaching-terms-2026-11-27.pdf', import.meta.url),
+      ],
+    ].map(async ([filename, path]) => ({
+      filename,
+      content: await readFile(path),
+      contentType: 'application/pdf',
+    })),
+  );
+}
 
 export function enquiryMessages(data, coach) {
   return {
@@ -7,7 +35,8 @@ export function enquiryMessages(data, coach) {
       to: data.email,
       replyTo: coach,
       subject: 'Thanks for your enquiry — DL Coaching',
-      text: 'Thanks for getting in touch with DL Coaching.\n\nI’ll contact you soon to discuss your goals and arrange an introductory call.\n\nNo session has been booked and no payment has been taken. If you would like to add anything, simply reply to this email.\n\nDarryl\nDL Coaching',
+      documentSet,
+      text: 'Thanks for getting in touch with DL Coaching.\n\nI’ve attached my current personal training price list, supplied on 3 December 2026, and the terms and conditions supplied on 27 November. The new price list replaces the older prices, packages and introductory offer described in those terms: your first training session is free and lasts 45 minutes. I’ll confirm the applicable package validity and monthly offer conditions with you before you commit.\n\nI’ll contact you soon to discuss your goals and arrange your free first session. There is no obligation to purchase a package afterwards.\n\nNo session has been booked and no payment has been taken. If you would like to add anything, simply reply to this email.\n\nDarryl\nDL Coaching',
     },
     coach: {
       to: coach,
@@ -43,9 +72,15 @@ export async function deliverEnquiryEmails(
   const rows = await sql`update public.enquiry_emails set state='sending', attempted_at=now()
     where enquiry_id=${enquiryId}::uuid and state in ('pending','failed') returning id,payload`;
   for (const row of rows) {
+    let sendAttempted = false;
     try {
+      // Older queued messages have no document version and keep their original content.
+      const { documentSet: version, ...message } = row.payload;
+      const attachments = await enquiryAttachments(version);
+      sendAttempted = true;
       const result = await transport.sendMail({
-        ...row.payload,
+        ...message,
+        attachments,
         from: {
           name: 'Darryl | DL Coaching',
           address: process.env.GMAIL_USER || process.env.GOOGLE_OWNER_EMAIL,
@@ -56,7 +91,10 @@ export async function deliverEnquiryEmails(
       await sql`update public.enquiry_emails set state='sent',sent_at=now() where id=${row.id}::uuid`;
     } catch (error) {
       // SMTP has no idempotency key. Ambiguous sends need operator review, not blind retries.
-      const state = ['EAUTH', 'ECONNECTION', 'EDNS'].includes(error.code) ? 'failed' : 'uncertain';
+      const state =
+        !sendAttempted || ['EAUTH', 'ECONNECTION', 'EDNS'].includes(error.code)
+          ? 'failed'
+          : 'uncertain';
       await sql`update public.enquiry_emails set state=${state} where id=${row.id}::uuid`;
       console.error('Enquiry email requires attention', row.id, state);
     }
