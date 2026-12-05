@@ -164,9 +164,15 @@ a controlled enquiry confirmation; do not drain or resend historical outbox rows
 - Last decision: improve the customer email presentation using the site's colours
   and existing mail transport. Escape submitted names. Preserve existing queued
   bodies and the original-format terms PDF; no database migration is needed.
-- Next action: commit, push and verify the production deployment. The preview is
-  in Dean's inbox as “DL Coaching — refreshed confirmation email”. No notification
-  was sent to Darryl and no full production enquiry was submitted.
+- Release: commit `9032a10` was pushed to `main`. The existing Git integration
+  deployed it as `dpl_95Gm4NgDpeCxQos73cdrkcWwVn1N`
+  (`https://darryls-gvjqk0rax-dkdigital.vercel.app`). The public domain was verified
+  to serve that exact commit, and live enquiry validation passed. The preview is
+  in Dean's inbox as “DL Coaching — refreshed confirmation email”, with both
+  current PDFs. No notification was sent to Darryl and no full production enquiry
+  was submitted.
+- Next action: release complete. Preserve stored historical email bodies when
+  changing future confirmation templates.
 - How to verify: run local tests/build/formatting and
   `node scripts/check-enquiry-database.js` (all records roll back). Confirm the
   deployed mail source matches the commit; inspect the delivered Gmail preview
