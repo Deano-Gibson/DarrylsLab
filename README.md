@@ -46,10 +46,11 @@ package expiry and the 24-hour cancellation policy. The free offer starts with a
 free 45-minute first training session, as specified in the 3 December price list. Existing
 agreements are not changed retrospectively.
 
-New enquiry confirmations attach the original 3 December price list and 27 November terms from `server/documents/`.
-The website and confirmation explain that the new price list replaces older prices
-and the introductory offer. Darryl must confirm validity for the new 12-session
-package and conditions for the monthly offer before purchase.
+New enquiry confirmations attach the original 3 December price list and matching
+6 December terms from `server/documents/`. The terms PDF is generated from the
+website terms with `python scripts/build-coaching-terms.py` (requires ReportLab).
+Darryl must confirm validity for the new 12-session package and conditions for the
+monthly offer before purchase.
 Their version is stored in the existing outbox payload; legacy queued emails retain
 their original content. No schema migration is required. Vercel explicitly bundles
 the PDFs with `api/enquiries.js`. No PDFs or credentials are exposed by Vite.

@@ -2,24 +2,26 @@ import nodemailer from 'nodemailer';
 import { readFile } from 'node:fs/promises';
 import { db } from '../platform.js';
 
-const documentSet = 'coaching-2026-12-03';
+const documentSet = 'coaching-2026-12-06';
 
 export async function enquiryAttachments(version) {
   if (version === undefined) return [];
-  const priceLists = {
-    'coaching-2026-11-27': 'dl-coaching-price-list-2026-11-27.pdf',
-    'coaching-2026-12-03': 'dl-coaching-price-list-2026-12-03.pdf',
+  const documentSets = {
+    'coaching-2026-11-27': { price: '2026-11-27', terms: '2026-11-27' },
+    'coaching-2026-12-03': { price: '2026-12-03', terms: '2026-11-27' },
+    'coaching-2026-12-06': { price: '2026-12-03', terms: '2026-12-06' },
   };
-  if (!Object.hasOwn(priceLists, version)) throw new Error('Unknown coaching documents');
+  if (!Object.hasOwn(documentSets, version)) throw new Error('Unknown coaching documents');
+  const { price, terms } = documentSets[version];
   return Promise.all(
     [
       [
         'DL-Coaching-Price-List.pdf',
-        new URL(`../documents/${priceLists[version]}`, import.meta.url),
+        new URL(`../documents/dl-coaching-price-list-${price}.pdf`, import.meta.url),
       ],
       [
         'DL-Coaching-Terms-and-Conditions.pdf',
-        new URL('../documents/dl-coaching-terms-2026-11-27.pdf', import.meta.url),
+        new URL(`../documents/dl-coaching-terms-${terms}.pdf`, import.meta.url),
       ],
     ].map(async ([filename, path]) => ({
       filename,
@@ -36,7 +38,7 @@ export function enquiryMessages(data, coach) {
       replyTo: coach,
       subject: 'Thanks for your enquiry — DL Coaching',
       documentSet,
-      text: 'Thanks for getting in touch with DL Coaching.\n\nI’ve attached my current personal training price list, supplied on 3 December 2026, and the terms and conditions supplied on 27 November. The new price list replaces the older prices, packages and introductory offer described in those terms: your first training session is free and lasts 45 minutes. I’ll confirm the applicable package validity and monthly offer conditions with you before you commit.\n\nI’ll contact you soon to discuss your goals and arrange your free first session. There is no obligation to purchase a package afterwards.\n\nNo session has been booked and no payment has been taken. If you would like to add anything, simply reply to this email.\n\nDarryl\nDL Coaching',
+      text: 'Thanks for getting in touch with DL Coaching.\n\nI’ve attached my current personal training price list and matching terms and conditions. Your first training session is free and lasts 45 minutes. I’ll confirm the applicable package validity and monthly offer conditions with you before you commit.\n\nI’ll contact you soon to discuss your goals and arrange your free first session. There is no obligation to purchase a package afterwards.\n\nNo session has been booked and no payment has been taken. If you would like to add anything, simply reply to this email.\n\nDarryl\nDL Coaching',
     },
     coach: {
       to: coach,

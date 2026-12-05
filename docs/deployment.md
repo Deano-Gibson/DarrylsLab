@@ -101,3 +101,20 @@ a controlled enquiry confirmation; do not drain or resend historical outbox rows
   review `/in-person.html`, `/account.html`, and `/terms.html` on desktop and
   mobile. Confirm a new enquiry records `coaching-2026-12-03` and receives the
   December price list plus November terms, without retrying historical messages.
+
+## Matching terms PDF — 6 December 2026
+
+- Current state: revised terms are generated from `terms.html` as
+  `server/documents/dl-coaching-terms-2026-12-06.pdf`. All three pages were rendered
+  and visually checked. New enquiries use `coaching-2026-12-06`; earlier queued
+  document sets keep their original attachments. Local tests (29), build and
+  formatting passed. Publication is pending the staged release checks.
+- Last decision: the terms PDF must match the December price list. Current prices,
+  12-session Complete package, monthly benefits and free 45-minute first session
+  appear in both the website and PDF. Existing cancellation and booking conditions
+  remain; unspecified Complete validity and monthly conditions need agreement.
+- Next action: commit, push, stage and verify the new PDF/email source, then
+  promote. No historical enquiries should be resent.
+- How to verify: run `python scripts/build-coaching-terms.py`, render every page,
+  then `npm test`, `npm run build`, and `npm run format:check`. Check the staged
+  terms page/version and exact PDF bytes before promotion.

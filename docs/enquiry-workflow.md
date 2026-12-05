@@ -10,11 +10,11 @@ The mail outbox prevents concurrent sends. SMTP errors with uncertain delivery r
 
 Workflow statuses: new, contacted, call_arranged, approved, closed. A coach inbox/status editor and secure client invitation flow remain a later phase. Until that exists, review enquiries through the private script and arrange calls manually. Do not promise automatic notifications are active.
 
-## Coaching documents — 3 December 2026
+## Coaching documents — 6 December 2026
 
-New customer confirmations include the original 3 December price list and
-27 November terms PDFs from `server/documents/`. The `documentSet` in each new
-customer outbox payload pins the files to `coaching-2026-12-03`; coach notifications and legacy payloads without this
+New customer confirmations include the original 3 December price list and matching
+6 December terms PDFs from `server/documents/`. The `documentSet` in each new
+customer outbox payload pins the files to `coaching-2026-12-06`; coach notifications and legacy payloads without this
 marker remain attachment-free. Keep these versioned files when adding later
 versions. Do not rewrite older queued payloads or resend historical messages.
 
@@ -23,15 +23,21 @@ file/URL access stays disabled. Unknown versions or missing files fail before SM
 and leave the email in `failed`; uncertain SMTP delivery remains `uncertain` and
 requires review. Enquiry storage still succeeds when delivery fails.
 
-New enquiries record website terms version `coaching-2026-12-03` in the existing intake
+New enquiries record website terms version `coaching-2026-12-06` in the existing intake
 JSON. No database migration or automatic changes to packages/bookings are needed.
 The PDF terms describe coach-managed expiry and cancellations; this release does
 not add automatic enforcement or change legacy payment fulfillment.
 
 Queued `coaching-2026-11-27` messages still load the original November PDFs.
-New confirmations explain that the December price list supersedes the older
-prices, packages and introductory offer in the attached terms. The new free first
+Queued `coaching-2026-12-03` messages retain the December price list and November
+terms they were created with. New confirmations use the revised matching terms.
+The new free first
 training session lasts 45 minutes. Only that free session has a specified duration
 in the new PDF; paid-session duration and the existing one-hour booking slots are
 not changed by this release. Complete package validity and monthly billing,
 cancellation and validity conditions must be agreed directly with Darryl.
+
+`terms.html` is the authoring source for the revised PDF. Run
+`python scripts/build-coaching-terms.py` with ReportLab installed, then render and
+inspect all three pages before publishing. The script rejects stale prices and
+offer descriptions. Keep prior PDF files and document-set mappings immutable.

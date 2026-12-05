@@ -23,7 +23,7 @@ try {
     screening: 'No',
     referral: 'Google',
     confirmation: true,
-    termsVersion: 'coaching-2026-12-03',
+    termsVersion: 'coaching-2026-12-06',
     consentVersion: 'intake-v3',
   };
   const id = randomUUID();
@@ -67,7 +67,7 @@ try {
   ).rows;
   assert.equal(
     messages.find((row) => row.kind === 'customer').payload.documentSet,
-    'coaching-2026-12-03',
+    'coaching-2026-12-06',
   );
   assert.equal(messages.find((row) => row.kind === 'coach').payload.documentSet, undefined);
   await client.query('savepoint conflict');
