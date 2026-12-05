@@ -67,7 +67,11 @@ try {
   ).rows;
   assert.equal(
     messages.find((row) => row.kind === 'customer').payload.documentSet,
-    'coaching-2026-12-06',
+    'coaching-2026-12-06-original-style',
+  );
+  assert.equal(
+    messages.find((row) => row.kind === 'customer').payload.html,
+    enquiryMessages(data, 'coach@example.invalid').customer.html,
   );
   assert.equal(messages.find((row) => row.kind === 'coach').payload.documentSet, undefined);
   await client.query('savepoint conflict');

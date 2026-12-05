@@ -152,3 +152,22 @@ a controlled enquiry confirmation; do not drain or resend historical outbox rows
   all three pages, and run the local checks. The generator verifies current prices,
   first-page pagination and identical rendering of the two retained pages.
   Repository handoff maintained; Brain was not synced for this client project.
+
+## Branded confirmation email — 6 December 2026
+
+- Current state: new customer confirmations have a clean HTML layout with a
+  branded header, personalised greeting, document and next-step sections, signature
+  and contact footer. A plain-text alternative and both current PDF attachments
+  are included. Tests (30), build, formatting and transactional database checks
+  passed. Desktop/mobile browser previews and the received Gmail rendering were
+  visually checked. Outlook was not directly tested.
+- Last decision: improve the customer email presentation using the site's colours
+  and existing mail transport. Escape submitted names. Preserve existing queued
+  bodies and the original-format terms PDF; no database migration is needed.
+- Next action: commit, push and verify the production deployment. The preview is
+  in Dean's inbox as “DL Coaching — refreshed confirmation email”. No notification
+  was sent to Darryl and no full production enquiry was submitted.
+- How to verify: run local tests/build/formatting and
+  `node scripts/check-enquiry-database.js` (all records roll back). Confirm the
+  deployed mail source matches the commit; inspect the delivered Gmail preview
+  and both attachments. Repository handoff updated; Brain was not synced.

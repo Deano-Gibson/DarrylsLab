@@ -34,10 +34,26 @@ test('new confirmations contain the December price list and matching revised ter
   const result = await transport.sendMail({ ...message, from: 'coach@example.com', attachments });
   const mime = result.message.toString();
   assert.equal((mime.match(/Content-Type: application\/pdf/g) || []).length, 2);
+  assert.ok(mime.includes('Content-Type: text/plain'));
+  assert.ok(mime.includes('Content-Type: text/html'));
   for (const attachment of attachments) {
     assert.ok(mime.includes(attachment.filename));
     assert.ok(mime.replace(/\s/g, '').includes(attachment.content.toString('base64')));
   }
+});
+
+test('customer HTML safely personalises the greeting and includes contact footer and plain text', () => {
+  const { customer, coach } = enquiryMessages(
+    { email: 'client@example.com', name: '<img src=x onerror="alert(1)"> & Dean' },
+    'coach@example.com',
+  );
+  assert.ok(customer.html.includes('&lt;img src=x onerror=&quot;alert(1)&quot;&gt; &amp; Dean'));
+  assert.ok(!customer.html.includes('<img src=x'));
+  assert.ok(customer.html.includes('What happens next'));
+  assert.ok(customer.html.includes('mailto:darryllabuschagne14@gmail.com'));
+  assert.ok(customer.text.includes('https://www.darrylslab.com/'));
+  assert.equal(coach.html, undefined);
+  assert.ok(enquiryMessages({}, 'coach@example.com').customer.html.includes('Hi there,'));
 });
 
 test('older queued confirmations retain their original PDF versions', async () => {
@@ -108,6 +124,8 @@ test('new customer gets PDFs, coach and legacy messages stay attachment-free; se
     [2, 0, 0],
   );
   assert.equal(sent[2].text, legacy.text);
+  assert.equal(sent[2].html, undefined);
+  assert.equal(sent[0].html, messages.customer.html);
   assert.ok(sent.every((message) => !Object.hasOwn(message, 'documentSet')));
   assert.equal(await deliverEnquiryEmails('enquiry', { sql: box.sql, transport }), true);
   assert.equal(sent.length, 3);

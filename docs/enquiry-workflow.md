@@ -47,3 +47,16 @@ pages 2 and 3 are copied from the original PDF. It checks the current prices and
 asserts that the retained pages render identically to the original. Website-only
 enquiry and privacy information remains on the website. Keep prior PDF files and
 document-set mappings immutable.
+
+## Confirmation email presentation
+
+New customer confirmations store both HTML and plain-text bodies in the outbox.
+The HTML uses a responsive table layout with inline styling: branded header,
+escaped personal greeting, free-session summary, document list, next steps,
+signature and business contact footer. It uses system fonts and no remote images.
+Coach notifications remain plain text. Previously queued messages retain their
+stored bodies; delivery does not retrofit a template onto older payloads.
+
+`tests/enquiry-mail.test.js` checks name escaping, multipart plain-text/HTML output,
+both PDF attachments and unchanged legacy messages. The transactional database
+check verifies that the HTML body survives JSONB storage without modification.
