@@ -126,3 +126,22 @@ a controlled enquiry confirmation; do not drain or resend historical outbox rows
 - How to verify: run `python scripts/build-coaching-terms.py`, render every page,
   then `npm test`, `npm run build`, and `npm run format:check`. Check the staged
   terms page/version and exact PDF bytes before promotion.
+
+### Original-format revision — 6 December 2026
+
+- Current state: the user requested Darryl's original format and look. The new
+  `dl-coaching-terms-2026-12-06-original-style.pdf` follows the original black Times
+  typography, nine numbered sections, compact striped price table and three-page
+  layout. Page 1 carries the current offers and validity wording; original pages
+  2 and 3 are copied unchanged and verified to render identically. All three pages
+  were visually checked. Tests (29), build and formatting pass.
+- Last decision: use the original document as the visual and content base;
+  retain website-specific enquiry/privacy information on the website. New
+  confirmations select `coaching-2026-12-06-original-style`; earlier versions are
+  retained for their existing queued messages. The website terms version is
+  unchanged because this revision restores the PDF's original presentation.
+- Next action: commit and push, verify the staged PDF/mail source, then promote.
+- How to verify: rebuild with `python scripts/build-coaching-terms.py`, inspect
+  all three pages, and run the local checks. The generator verifies current prices,
+  first-page pagination and identical rendering of the two retained pages.
+  Repository handoff maintained; Brain was not synced for this client project.

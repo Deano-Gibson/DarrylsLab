@@ -14,7 +14,7 @@ Workflow statuses: new, contacted, call_arranged, approved, closed. A coach inbo
 
 New customer confirmations include the original 3 December price list and matching
 6 December terms PDFs from `server/documents/`. The `documentSet` in each new
-customer outbox payload pins the files to `coaching-2026-12-06`; coach notifications and legacy payloads without this
+customer outbox payload pins the files to `coaching-2026-12-06-original-style`; coach notifications and legacy payloads without this
 marker remain attachment-free. Keep these versioned files when adding later
 versions. Do not rewrite older queued payloads or resend historical messages.
 
@@ -30,14 +30,20 @@ not add automatic enforcement or change legacy payment fulfillment.
 
 Queued `coaching-2026-11-27` messages still load the original November PDFs.
 Queued `coaching-2026-12-03` messages retain the December price list and November
-terms they were created with. New confirmations use the revised matching terms.
+terms they were created with. Queued `coaching-2026-12-06` messages retain the
+first revised PDF; new confirmations use the revision matching Darryl's original
+three-page format.
 The new free first
 training session lasts 45 minutes. Only that free session has a specified duration
 in the new PDF; paid-session duration and the existing one-hour booking slots are
 not changed by this release. Complete package validity and monthly billing,
 cancellation and validity conditions must be agreed directly with Darryl.
 
-`terms.html` is the authoring source for the revised PDF. Run
-`python scripts/build-coaching-terms.py` with ReportLab installed, then render and
-inspect all three pages before publishing. The script rejects stale prices and
-offer descriptions. Keep prior PDF files and document-set mappings immutable.
+Run `python scripts/build-coaching-terms.py` with ReportLab and PyMuPDF installed,
+then render and inspect all three pages before publishing. The generator follows
+the original black Times typography, numbered headings and compact striped price
+table. Only page 1 is rebuilt, using prices and validity wording from `terms.html`;
+pages 2 and 3 are copied from the original PDF. It checks the current prices and
+asserts that the retained pages render identically to the original. Website-only
+enquiry and privacy information remains on the website. Keep prior PDF files and
+document-set mappings immutable.

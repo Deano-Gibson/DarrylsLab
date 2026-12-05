@@ -1,20 +1,20 @@
-"""Build the matching customer PDF from the website terms. Requires reportlab."""
-
+"""Update the original terms' first page; retain Darryl's remaining pages exactly."""
 from html.parser import HTMLParser
+from io import BytesIO
 from pathlib import Path
+import re
+import shutil
 from xml.sax.saxutils import escape
-
+import fitz
 from reportlab import rl_config
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
-
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Table, TableStyle
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "coaching-2026-12-06"
-OUTPUT = ROOT / "server/documents/dl-coaching-terms-2026-12-06.pdf"
-
+ORIGINAL = ROOT / "server/documents/dl-coaching-terms-2026-11-27.pdf"
+OUTPUT = ROOT / "server/documents/dl-coaching-terms-2026-12-06-original-style.pdf"
 
 class TermsParser(HTMLParser):
     def __init__(self):
@@ -22,7 +22,8 @@ class TermsParser(HTMLParser):
         self.in_article = False
         self.tag = None
         self.text = []
-        self.blocks = []
+        self.sections = {}
+        self.section = None
 
     def handle_starttag(self, tag, attrs):
         if tag == "article":
@@ -37,58 +38,88 @@ class TermsParser(HTMLParser):
     def handle_endtag(self, tag):
         if tag == self.tag:
             text = " ".join("".join(self.text).split())
-            if text and text != "Back to my enquiry":
-                self.blocks.append((tag, text))
+            if tag == "h2":
+                self.section = text
+                self.sections[text] = []
+            elif self.section:
+                self.sections[self.section].append((tag, text))
             self.tag = None
         if tag == "article":
             self.in_article = False
 
-
 def pdf_text(text):
-    return escape(text.translate(str.maketrans({"—": "-", "–": "-", "’": "'", "‘": "'", "“": '"', "”": '"'})))
-
+    return escape(text.replace("—", "-").replace("’", "'"))
 
 def build():
     parser = TermsParser()
     parser.feed((ROOT / "terms.html").read_text(encoding="utf-8"))
-    assert VERSION in parser.blocks[0][1], "Website and PDF versions must match"
-    text = " ".join(value for _, value in parser.blocks)
-    for expected in ("£30", "£110", "£210", "£290", "£229", "12 sessions", "45 minutes"):
-        assert expected in text, f"Missing current offer: {expected}"
-    for retired in ("£90", "£200", "£360", "16 sessions", "60-minute"):
-        assert retired not in text, f"Retired offer remains: {retired}"
+    prices = parser.sections["Personal training prices"]
+    items = [text for tag, text in prices if tag == "li"]
+    rows = [["Package", "Sessions", "Price"], ["Free first session", "1", "FREE"]]
+    for item in items[1:5]:
+        name, description = item.split(": ", 1)
+        amount = re.search(r"£\d+", description).group()
+        count = re.search(r"\d+ sessions", description)
+        rows.append([name, count.group().split()[0] if count else "1", amount])
+    monthly = re.fullmatch(r"Monthly offer: (£\d+) per month, including (.*)\.", items[5])
+    assert monthly, "Expected the current monthly offer"
+    rows.append(["Monthly offer", "2/week", monthly[1]])
+    assert [row[2] for row in rows[1:]] == ["FREE", "£30", "£110", "£210", "£290", "£229"]
+    assert rows[5][1] == "12"
 
     rl_config.invariant = 1
-    ink = colors.HexColor("#112337")
-    blue = colors.HexColor("#0877B9")
-    body = ParagraphStyle("Body", fontName="Helvetica", fontSize=10.5, leading=14, textColor=ink, spaceAfter=7)
-    heading = ParagraphStyle("Heading", parent=body, fontName="Helvetica-Bold", fontSize=13, leading=17, textColor=blue, spaceBefore=10, spaceAfter=6, keepWithNext=True)
-    bullet = ParagraphStyle("Bullet", parent=body, leftIndent=13, firstLineIndent=-10, spaceAfter=5)
-    title = ParagraphStyle("Title", parent=body, fontName="Helvetica-Bold", fontSize=25, leading=30, spaceAfter=10)
-    story = [Paragraph("Personal training<br/>Terms &amp; conditions", title), Paragraph("Updated 6 December 2026 | Matching the 3 December price list", body), Spacer(1, 6)]
-    for tag, value in parser.blocks[1:]:
-        if tag == "h2" and value in ("Session validity and expiry", "Payments and packages"):
-            story.append(PageBreak())
-        style = heading if tag == "h2" else bullet if tag == "li" else body
-        story.append(Paragraph(("- " if tag == "li" else "") + pdf_text(value), style))
+    body = ParagraphStyle("Body", fontName="Times-Roman", fontSize=12, leading=14, spaceAfter=10)
+    heading = ParagraphStyle("Heading", parent=body, fontName="Times-Bold", fontSize=14, leading=17, spaceBefore=2, spaceAfter=14, keepWithNext=True)
+    bullet = ParagraphStyle("Bullet", parent=body, leftIndent=36, bulletIndent=11, spaceAfter=0)
+    brand = ParagraphStyle("Brand", parent=body, fontName="Times-Bold", fontSize=24, leading=28, spaceAfter=16)
+    subtitle = ParagraphStyle("Subtitle", parent=body, fontName="Times-Bold", fontSize=18, leading=21, spaceAfter=14)
+    story = [
+        Paragraph("DL COACHING", brand),
+        Paragraph("Personal Training – Terms &amp; Conditions", subtitle),
+        Paragraph("Welcome to DL Coaching! These terms are here to make sure both the coach and client understand how sessions, packages and bookings work. By purchasing a session or package, you agree to the following terms.", body),
+        Paragraph("1. Personal training prices", heading),
+        Paragraph("The current in-person personal training prices are:", body),
+    ]
+    table = Table(rows, colWidths=[147, 50, 37], rowHeights=20, hAlign="LEFT", spaceAfter=14)
+    table.setStyle(TableStyle([
+        ("FONT", (0, 0), (-1, -1), "Times-Roman", 12),
+        ("FONTNAME", (0, 0), (-1, 0), "Times-Bold"),
+        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#D0D0D0")),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor("#F4F4F4"), colors.white]),
+        ("ALIGN", (0, 0), (-1, 0), "CENTER"),
+        ("ALIGN", (1, 1), (-1, -1), "RIGHT"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 2.35),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 2.35),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+    ]))
+    story.append(table)
+    free_session = next(text for tag, text in prices if tag == "p")
+    story.append(Paragraph(pdf_text(free_session), body))
+    story.append(Paragraph(pdf_text(f"The monthly offer is {monthly[1]} per month and includes {monthly[2]}. Promotional offers cannot be combined with other discounts unless agreed in advance."), body))
+    story.append(Paragraph("2. Session validity and expiry", heading))
+    for tag, text in parser.sections["Session validity and expiry"]:
+        if tag == "li":
+            label, detail = text.split(":", 1)
+            story.append(Paragraph(f"<b>{pdf_text(label)}:</b>{pdf_text(detail)}", bullet, bulletText="•"))
+        else:
+            story.append(Paragraph(pdf_text(text), body))
 
-    def page_frame(canvas, doc):
-        width, height = A4
-        canvas.setFillColor(blue)
-        canvas.rect(0, height - 8, width, 8, fill=1, stroke=0)
-        canvas.setFont("Helvetica-Bold", 11)
-        canvas.drawString(48, height - 38, "DL COACHING")
-        canvas.setStrokeColor(colors.HexColor("#D8E3EB"))
-        canvas.line(48, 43, width - 48, 43)
-        canvas.setFillColor(ink)
-        canvas.setFont("Helvetica", 8)
-        canvas.drawString(48, 29, VERSION + " | darrylslab.com")
-        canvas.drawRightString(width - 48, 29, f"Page {doc.page}")
-
-    doc = SimpleDocTemplate(str(OUTPUT), pagesize=A4, rightMargin=48, leftMargin=48, topMargin=61, bottomMargin=58, title="DL Coaching - Personal Training Terms and Conditions", author="DL Coaching")
-    doc.build(story, onFirstPage=page_frame, onLaterPages=page_frame)
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=50.6929, rightMargin=50.6929, topMargin=50.6929, bottomMargin=50.6929)
+    doc.build(story)
+    first = fitz.open(stream=buffer.getvalue(), filetype="pdf")
+    assert len(first) == 1, "Updated first page must retain the original pagination"
+    original = fitz.open(ORIGINAL)
+    result = fitz.open()
+    result.insert_pdf(first)
+    result.insert_pdf(original, from_page=1)
+    result.set_metadata({"title": "DL Coaching - Personal Training Terms & Conditions", "author": "DL Coaching", "subject": "Updated to match the 3 December 2026 price list; original document format"})
+    result.save(OUTPUT, garbage=4, deflate=True, no_new_id=True)
+    for index in range(1, len(original)):
+        assert result[index].get_pixmap().samples == original[index].get_pixmap().samples
+    shutil.copyfile(OUTPUT, ROOT / "output/pdf" / OUTPUT.name)
     print(OUTPUT)
-
 
 if __name__ == "__main__":
     build()
+

@@ -47,8 +47,10 @@ free 45-minute first training session, as specified in the 3 December price list
 agreements are not changed retrospectively.
 
 New enquiry confirmations attach the original 3 December price list and matching
-6 December terms from `server/documents/`. The terms PDF is generated from the
-website terms with `python scripts/build-coaching-terms.py` (requires ReportLab).
+6 December terms in Darryl's original format from `server/documents/`. Run
+`python scripts/build-coaching-terms.py` (requires ReportLab and PyMuPDF) to rebuild
+the first page using current website prices and validity wording. Pages 2 and 3
+are retained exactly from his original PDF, including their formatting.
 Darryl must confirm validity for the new 12-session package and conditions for the
 monthly offer before purchase.
 Their version is stored in the existing outbox payload; legacy queued emails retain

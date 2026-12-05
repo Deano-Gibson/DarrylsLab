@@ -14,10 +14,10 @@ test('new confirmations contain the December price list and matching revised ter
   const { documentSet, ...message } = JSON.parse(JSON.stringify(customer));
   const attachments = await enquiryAttachments(documentSet);
   assert.equal(attachments.length, 2);
-  assert.equal(documentSet, 'coaching-2026-12-06');
+  assert.equal(documentSet, 'coaching-2026-12-06-original-style');
   assert.ok(customer.text.includes('45 minutes'));
   assert.ok(!customer.text.includes('60-minute'));
-  const originals = ['price-list-2026-12-03', 'terms-2026-12-06'];
+  const originals = ['price-list-2026-12-03', 'terms-2026-12-06-original-style'];
   for (const [index, attachment] of attachments.entries()) {
     const original = await readFile(
       new URL(`../server/documents/dl-coaching-${originals[index]}.pdf`, import.meta.url),
@@ -43,7 +43,8 @@ test('new confirmations contain the December price list and matching revised ter
 test('older queued confirmations retain their original PDF versions', async () => {
   const old = await enquiryAttachments('coaching-2026-11-27');
   const december = await enquiryAttachments('coaching-2026-12-03');
-  const current = await enquiryAttachments('coaching-2026-12-06');
+  const previous = await enquiryAttachments('coaching-2026-12-06');
+  const current = await enquiryAttachments('coaching-2026-12-06-original-style');
   assert.deepEqual(
     old[0].content,
     await readFile(
@@ -54,6 +55,14 @@ test('older queued confirmations retain their original PDF versions', async () =
   assert.deepEqual(old[1].content, december[1].content);
   assert.deepEqual(december[0].content, current[0].content);
   assert.notDeepEqual(old[1].content, current[1].content);
+  assert.deepEqual(previous[0].content, current[0].content);
+  assert.deepEqual(
+    previous[1].content,
+    await readFile(
+      new URL('../server/documents/dl-coaching-terms-2026-12-06.pdf', import.meta.url),
+    ),
+  );
+  assert.notDeepEqual(previous[1].content, current[1].content);
   await assert.rejects(enquiryAttachments('__proto__'), /Unknown coaching documents/);
   await assert.rejects(enquiryAttachments('../documents/private'), /Unknown coaching documents/);
 });

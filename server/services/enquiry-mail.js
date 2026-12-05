@@ -2,7 +2,7 @@ import nodemailer from 'nodemailer';
 import { readFile } from 'node:fs/promises';
 import { db } from '../platform.js';
 
-const documentSet = 'coaching-2026-12-06';
+const documentSet = 'coaching-2026-12-06-original-style';
 
 export async function enquiryAttachments(version) {
   if (version === undefined) return [];
@@ -10,6 +10,10 @@ export async function enquiryAttachments(version) {
     'coaching-2026-11-27': { price: '2026-11-27', terms: '2026-11-27' },
     'coaching-2026-12-03': { price: '2026-12-03', terms: '2026-11-27' },
     'coaching-2026-12-06': { price: '2026-12-03', terms: '2026-12-06' },
+    'coaching-2026-12-06-original-style': {
+      price: '2026-12-03',
+      terms: '2026-12-06-original-style',
+    },
   };
   if (!Object.hasOwn(documentSets, version)) throw new Error('Unknown coaching documents');
   const { price, terms } = documentSets[version];
