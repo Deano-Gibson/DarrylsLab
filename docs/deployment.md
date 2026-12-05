@@ -77,15 +77,26 @@ a controlled enquiry confirmation; do not drain or resend historical outbox rows
   enquiry form. Local tests (29), production build, whole-repository formatting,
   transactional database checks and desktop/mobile browser review passed.
   Temporary scripts are excluded from formatting, as they are from deployment.
-  December production deployment and fresh inbox receipt remain release checks.
+  Website code and assets were committed and pushed to `main` as `eb4c7b9`.
+  Production deployment `dpl_o9XH59xJ3ZGxdDQpNnNcMFs7zKYR`
+  (`https://darryls-ga31mh1dv-dkdigital.vercel.app`) was staged, checked and promoted
+  to `https://www.darrylslab.com/`; the apex domain redirects there successfully.
+  All five public content pages show the current release. Both public About photos
+  and the deployed source PDFs/email module match local file hashes. The live
+  training page renders without browser console errors.
+  A customer confirmation sent through the current server mail module reached
+  Dean's inbox with the 83,230-byte December price list and 71,599-byte terms PDF.
+  The staged enquiry API rejected an empty form with HTTP 400; the database test
+  rolled back all records. A complete new production enquiry was not submitted.
 - Last decision: the December PDF is the standard. The first training session is
   free and lasts 45 minutes. The 12-session package costs £290; the monthly offer
   costs £229 and includes the five benefits listed in the PDF. November queued
   confirmations retain the original November documents.
 - Next action: the user authorised committing and pushing the earlier website
-  work together with the December pricing update on 6 December. Follow the release
-  checks above. Confirm the 12-session
-  validity and monthly conditions directly with Darryl before selling those offers.
+  work together with the December pricing update on 6 December. Release completed.
+  Confirm the 12-session validity and monthly conditions directly with Darryl
+  before selling those offers. The repository handoff is current; no existing
+  Darryls Lab page was found in Brain and no client project page was added there.
 - How to verify: run `npm test`, `npm run build`, and `npm run format:check`;
   review `/in-person.html`, `/account.html`, and `/terms.html` on desktop and
   mobile. Confirm a new enquiry records `coaching-2026-12-03` and receives the
