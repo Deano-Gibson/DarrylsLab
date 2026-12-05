@@ -108,13 +108,21 @@ a controlled enquiry confirmation; do not drain or resend historical outbox rows
   `server/documents/dl-coaching-terms-2026-12-06.pdf`. All three pages were rendered
   and visually checked. New enquiries use `coaching-2026-12-06`; earlier queued
   document sets keep their original attachments. Local tests (29), build and
-  formatting passed. Publication is pending the staged release checks.
+  formatting and rollback-only database checks passed. Source commit `faf04e9`
+  was pushed to `main`; deployment `dpl_6upuqSzTBWaaenyAGLpvSzSRzDjF`
+  (`https://darryls-hngsbvj3v-dkdigital.vercel.app`) was staged, verified and
+  promoted to the live domains. Public terms show the new version and prices.
+  Deployed PDF and mail/intake source hashes match local files. A confirmation
+  test to Dean's inbox received the 7,480-byte revised terms and 83,230-byte
+  original price list. No full production enquiry was submitted.
 - Last decision: the terms PDF must match the December price list. Current prices,
   12-session Complete package, monthly benefits and free 45-minute first session
   appear in both the website and PDF. Existing cancellation and booking conditions
   remain; unspecified Complete validity and monthly conditions need agreement.
-- Next action: commit, push, stage and verify the new PDF/email source, then
-  promote. No historical enquiries should be resent.
+- Next action: release complete. Confirm any unspecified package validity and
+  monthly conditions with Darryl before purchase. No historical enquiries should
+  be resent. The repository handoff is current; Brain was not synced because no
+  existing page was found for this client project.
 - How to verify: run `python scripts/build-coaching-terms.py`, render every page,
   then `npm test`, `npm run build`, and `npm run format:check`. Check the staged
   terms page/version and exact PDF bytes before promotion.
