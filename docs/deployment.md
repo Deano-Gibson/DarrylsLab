@@ -140,7 +140,14 @@ a controlled enquiry confirmation; do not drain or resend historical outbox rows
   confirmations select `coaching-2026-12-06-original-style`; earlier versions are
   retained for their existing queued messages. The website terms version is
   unchanged because this revision restores the PDF's original presentation.
-- Next action: commit and push, verify the staged PDF/mail source, then promote.
+- Release: source commit `1c39203` was pushed to `main`. Deployment
+  `dpl_71kiCDXY9fxLwrj9XBLEYpyWtJ5k`
+  (`https://darryls-gzibbe4e0-dkdigital.vercel.app`) was staged and promoted to the
+  live domains after exact PDF/mail source hash checks and enquiry API validation.
+  Public website availability was confirmed. No new test email or full production
+  enquiry was sent for this presentation revision.
+- Next action: release complete. Preserve the supplied original and all previous
+  document mappings when changing future offers.
 - How to verify: rebuild with `python scripts/build-coaching-terms.py`, inspect
   all three pages, and run the local checks. The generator verifies current prices,
   first-page pagination and identical rendering of the two retained pages.
